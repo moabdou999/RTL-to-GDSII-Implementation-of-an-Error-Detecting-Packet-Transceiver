@@ -1,70 +1,71 @@
+
 module tx (
-    input  logic        clk,
-    input  logic        rst_n,
+    input  wire        clk,
+    input  wire        rst_n,
 
     // Transmitter interface
-    input  logic        tx_start,
-    input  logic [10:0] tx_data,
+    input  wire        tx_start,
+    input  wire [10:0] tx_data,
 
     // Physical link interface
-    output logic        tx_busy,
-    output logic [14:0] tx_link_out
+    output reg         tx_busy,
+    output reg  [14:0] tx_link_out
 );
 
     // ==========================================
     // 1. HAMMING PARITY GENERATOR
     // ==========================================
 
-    function automatic logic [3:0] generate_parity(
-        input logic [10:0] d
-    );
+    function [3:0] generate_parity;
+        input [10:0] d;
 
-        generate_parity[3] = d[0] ^ d[1] ^ d[2] ^
-                             d[4] ^ d[6] ^ d[7] ^ d[10];
+        begin
 
-        generate_parity[2] = d[2] ^ d[3] ^ d[4] ^
-                             d[5] ^ d[7] ^ d[9] ^ d[10];
+            generate_parity[3] = d[0] ^ d[1] ^ d[2] ^
+                                 d[4] ^ d[6] ^ d[7] ^ d[10];
 
-        generate_parity[1] = d[1] ^ d[2] ^ d[3] ^
-                             d[4] ^ d[6] ^ d[8] ^ d[9];
+            generate_parity[2] = d[2] ^ d[3] ^ d[4] ^
+                                 d[5] ^ d[7] ^ d[9] ^ d[10];
 
-        generate_parity[0] = d[0] ^ d[1] ^ d[2] ^
-                             d[3] ^ d[5] ^ d[7] ^ d[8];
+            generate_parity[1] = d[1] ^ d[2] ^ d[3] ^
+                                 d[4] ^ d[6] ^ d[8] ^ d[9];
 
+            generate_parity[0] = d[0] ^ d[1] ^ d[2] ^
+                                 d[3] ^ d[5] ^ d[7] ^ d[8];
+
+        end
     endfunction
 
     // ==========================================
     // 2. CONSTANTS
     // ==========================================
 
-    localparam logic [10:0] HEADER_DATA = 11'h7EB;
+    localparam [10:0] HEADER_DATA = 11'h7EB;
 
-    localparam logic [14:0] HEADER_CODEWORD = {
+    localparam [14:0] HEADER_CODEWORD = {
         HEADER_DATA,
         generate_parity(HEADER_DATA)
     };
 
-    localparam logic [14:0] IDLE_CODEWORD = 15'h0000;
+    localparam [14:0] IDLE_CODEWORD = 15'h0000;
 
     // ==========================================
     // 3. STATE DECLARATION
     // ==========================================
 
-    typedef enum logic [1:0] {
-        TX_IDLE,
-        TX_HEADER,
-        TX_PAYLOAD
-    } tx_state_t;
+    localparam [1:0] TX_IDLE    = 2'b00;
+    localparam [1:0] TX_HEADER  = 2'b01;
+    localparam [1:0] TX_PAYLOAD = 2'b10;
 
-    tx_state_t current_state, next_state;
+    reg [1:0] current_state, next_state;
 
     // ==========================================
     // 4. INTERNAL SIGNALS
     // ==========================================
 
-    logic [10:0] data_reg;
-    logic [3:0]  parity;
-    logic        load_data;
+    reg  [10:0] data_reg;
+    wire [3:0]  parity;
+    reg         load_data;
 
     assign parity = generate_parity(data_reg);
 
@@ -72,11 +73,11 @@ module tx (
     // 5. SEQUENTIAL LOGIC
     // ==========================================
 
-    always_ff @(posedge clk or negedge rst_n) begin
+    always @(posedge clk or negedge rst_n) begin
 
         if (!rst_n) begin
             current_state <= TX_IDLE;
-            data_reg      <= '0;
+            data_reg      <= 11'b0;
         end
 
         else begin
@@ -92,7 +93,7 @@ module tx (
     // 6. NEXT-STATE LOGIC
     // ==========================================
 
-    always_comb begin
+    always @(*) begin
 
         next_state = current_state;
         load_data  = 1'b0;
@@ -132,7 +133,7 @@ module tx (
     // 7. OUTPUT LOGIC
     // ==========================================
 
-    always_comb begin
+    always @(*) begin
 
         tx_busy     = 1'b0;
         tx_link_out = IDLE_CODEWORD;
