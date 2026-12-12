@@ -1,25 +1,25 @@
 
 module transceiver (
     // Clock and reset
-    input  logic        clk,
-    input  logic        rst_n,
+    input  wire        clk,
+    input  wire        rst_n,
 
     // Transmitter interface
-    input  logic        tx_start,
-    input  logic [10:0] tx_data,
-    output logic        tx_busy,
+    input  wire        tx_start,
+    input  wire [10:0] tx_data,
+    output wire        tx_busy,
 
     // Receiver interface
-    output logic [10:0] rx_data,
-    output logic        rx_valid,
-    output logic        rx_error
+    output wire [10:0] rx_data,
+    output wire        rx_valid,
+    output wire        rx_error
 );
 
     // ==========================================
     // 1. INTERNAL PHYSICAL LINK
     // ==========================================
 
-    logic [14:0] link_data; // loopback for now
+    wire [14:0] link_data; // Loopback for now
 
     // ==========================================
     // 2. TRANSMITTER INSTANTIATION
