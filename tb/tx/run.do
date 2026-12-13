@@ -1,11 +1,16 @@
-vlib work
-vlog tx.sv +cover
-vlog tx_tb.sv +cover
-vsim -c -voptargs=+acc work.tx_tb -cover
-add wave -r /*
+if {![file exists work]} {vlib work}
+vmap work work
+vlog -sv ../../rtl/tx.sv
+vlog -sv tb_tx.sv
+vsim -voptargs=+acc work.tb_tx
+add wave -divider "Clock and reset"
+add wave sim:/tb_tx/DUT/clk sim:/tb_tx/DUT/rst_n
+add wave -divider "TX input"
+add wave sim:/tb_tx/DUT/tx_start
+add wave -radix hex sim:/tb_tx/DUT/tx_data
+add wave -divider "FSM and outputs"
+add wave sim:/tb_tx/DUT/current_state
+add wave sim:/tb_tx/DUT/tx_busy
+add wave -radix hex sim:/tb_tx/DUT/tx_link_out
 run -all
-
-stop
-
-vcd2wlf wave.vcd wave.wlf
-vsim -view wave.wlf
+wave zoom full
