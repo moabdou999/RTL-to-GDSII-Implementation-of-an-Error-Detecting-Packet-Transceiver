@@ -1,0 +1,57 @@
+Loading db file '/home/ahesham/Desktop/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_tt1p1v25c.db'
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+Warning: Design has unannotated primary inputs. (PWR-414)
+Warning: Design has unannotated sequential cell outputs. (PWR-415)
+ 
+****************************************
+Report : power
+        -analysis_effort low
+Design : transceiver
+Version: G-2012.06-SP2
+Date   : Tue Dec 25 09:44:59 2018
+****************************************
+
+
+Library(s) Used:
+
+    NangateOpenCellLibrary_tt1p1v25c (File: /home/ahesham/Desktop/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_tt1p1v25c.db)
+
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary_tt1p1v25c
+Wire Load Model Mode: top
+
+Design        Wire Load Model            Library
+------------------------------------------------
+transceiver            5K_hvratio_1_1    NangateOpenCellLibrary_tt1p1v25c
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ns
+    Dynamic Power Units = 1uW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+  Cell Internal Power  =  56.2797 uW   (79%)
+  Net Switching Power  =  14.8306 uW   (21%)
+                         ---------
+Total Dynamic Power    =  71.1103 uW  (100%)
+
+Cell Leakage Power     =   5.6662 uW
+
+
+                 Internal         Switching           Leakage            Total
+Power Group      Power            Power               Power              Power   (   %    )  Attrs
+--------------------------------------------------------------------------------------------------
+io_pad             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+memory             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+black_box          0.0000            0.0000            0.0000            0.0000  (   0.00%)
+clock_network      0.0000            0.0000            0.0000            0.0000  (   0.00%)
+register          48.7767            1.5026        2.2436e+03           52.5229  (  68.41%)
+sequential         0.0000            0.0000            0.0000            0.0000  (   0.00%)
+combinational      7.5030           13.3280        3.4226e+03           24.2536  (  31.59%)
+--------------------------------------------------------------------------------------------------
+Total             56.2797 uW        14.8306 uW     5.6662e+03 nW        76.7765 uW
+1
