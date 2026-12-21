@@ -5,7 +5,7 @@ set corner ff1p25v0c
 #set corner ss0p95v125c    hslack  0.25  setslack  0.61
 #set corner ss0p95vn40c    hslack  0.09  setslack  2.72
 #set corner tt1p1v25c      hslack  0.1   setslack  2.63
-#set corner ff1p25v0c      hslack  0.07  setslack  2.97 
+#set corner ff1p25v0c      hslack  0.07  setslack  2.97
 #set corner ff1p25vn40c    hslack  0.06  setslack  3.08
 
 # cd /home/ahesham/Asic_Proj
