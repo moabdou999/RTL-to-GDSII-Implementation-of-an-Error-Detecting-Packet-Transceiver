@@ -1,0 +1,59 @@
+Information: Checking 'no_input_delay'.
+Information: Checking 'no_driving_cell'.
+Information: Checking 'unconstrained_endpoints'.
+Warning: There are 41 endpoints which are not constrained for maximum delay.
+
+Endpoint
+------------------------------------------------------------
+rx_data[0]
+rx_data[1]
+rx_data[2]
+rx_data[3]
+rx_data[4]
+rx_data[5]
+rx_data[6]
+rx_data[7]
+rx_data[8]
+rx_data[9]
+rx_data[10]
+rx_error
+rx_inst/rx_data_reg_0_/RN
+rx_inst/rx_data_reg_1_/RN
+rx_inst/rx_data_reg_2_/RN
+rx_inst/rx_data_reg_3_/RN
+rx_inst/rx_data_reg_4_/RN
+rx_inst/rx_data_reg_5_/RN
+rx_inst/rx_data_reg_6_/RN
+rx_inst/rx_data_reg_7_/RN
+rx_inst/rx_data_reg_8_/RN
+rx_inst/rx_data_reg_9_/RN
+rx_inst/rx_data_reg_10_/RN
+rx_inst/rx_error_reg/RN
+rx_inst/rx_valid_reg/RN
+rx_inst/state_reg/RN
+rx_valid
+tx_busy
+tx_inst/current_state_reg_0_/RN
+tx_inst/current_state_reg_1_/RN
+tx_inst/data_reg_reg_0_/RN
+tx_inst/data_reg_reg_1_/RN
+tx_inst/data_reg_reg_2_/RN
+tx_inst/data_reg_reg_3_/RN
+tx_inst/data_reg_reg_4_/RN
+tx_inst/data_reg_reg_5_/RN
+tx_inst/data_reg_reg_6_/RN
+tx_inst/data_reg_reg_7_/RN
+tx_inst/data_reg_reg_8_/RN
+tx_inst/data_reg_reg_9_/RN
+tx_inst/data_reg_reg_10_/RN
+
+Information: Checking 'unexpandable_clocks'.
+Information: Checking 'latch_fanout'.
+Information: Checking 'no_clock'.
+Information: Checking 'partial_input_delay'.
+Information: Checking 'generic'.
+Information: Checking 'loops'.
+Information: Checking 'generated_clocks'.
+Information: Checking 'pulse_clock_non_pulse_clock_merge'.
+Information: Checking 'pll_configuration'.
+0

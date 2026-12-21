@@ -1,0 +1,18 @@
+****************************************
+Report : clock
+Design : transceiver
+Version: G-2012.06-SP2
+Date   : Tue Dec 25 10:35:20 2018
+****************************************
+
+
+Attributes:
+    p - Propagated clock
+    G - Generated  clock
+    I - Inactive   clock
+
+Clock          Period   Waveform            Attrs     Sources
+-------------------------------------------------------------------------------
+clk              4.00   {0 2}                         {clk}
+
+1
