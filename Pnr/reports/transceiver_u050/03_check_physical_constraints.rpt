@@ -1,0 +1,21 @@
+****************************************
+Report : check_physical_constraints
+Design : transceiver
+Version: O-2018.06-SP1
+Date   : Wed Dec 23 11:30:38 2026
+****************************************
+Warning: The spacing of layer 'via1' is greater than the difference of the pitch and width of the layer. (DCHK-105)
+Warning: The spacing of layer 'via2' is greater than the difference of the pitch and width of the layer. (DCHK-105)
+Warning: The spacing of layer 'via3' is greater than the difference of the pitch and width of the layer. (DCHK-105)
+Warning: The spacing of layer 'via4' is greater than the difference of the pitch and width of the layer. (DCHK-105)
+Warning: The spacing of layer 'via5' is greater than the difference of the pitch and width of the layer. (DCHK-105)
+Warning: The spacing of layer 'via6' is greater than the difference of the pitch and width of the layer. (DCHK-105)
+Warning: The spacing of layer 'via7' is greater than the difference of the pitch and width of the layer. (DCHK-105)
+Warning: The spacing of layer 'via8' is greater than the difference of the pitch and width of the layer. (DCHK-105)
+Warning: The spacing of layer 'via9' is greater than the difference of the pitch and width of the layer. (DCHK-105)
+Information: The layer 'metal3' does not contain any PG shapes. (DCHK-104)
+Information: The layer 'metal7' does not contain any PG shapes. (DCHK-104)
+Information: The layer 'metal9' does not contain any PG shapes. (DCHK-104)
+Information: The layer 'metal8' does not contain any PG shapes. (DCHK-104)
+Information: The layer 'metal10' does not contain any PG shapes. (DCHK-104)
+1

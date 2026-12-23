@@ -1,0 +1,78 @@
+****************************************
+Report : qor
+Design : transceiver
+Version: O-2018.06-SP1
+Date   : Wed Dec 23 11:22:55 2026
+****************************************
+
+
+Scenario           'func_fast'
+Timing Path Group  'clk'
+----------------------------------------
+Levels of Logic:                      3
+Critical Path Length:              0.22
+Critical Path Slack:               1.43
+Critical Path Clk Period:          4.00
+Total Negative Slack:              0.00
+No. of Violating Paths:               0
+Worst Hold Violation:              0.00
+Total Hold Violation:              0.00
+No. of Hold Violations:               0
+----------------------------------------
+
+Scenario           'func_slow'
+Timing Path Group  'clk'
+----------------------------------------
+Levels of Logic:                      3
+Critical Path Length:              0.22
+Critical Path Slack:               1.43
+Critical Path Clk Period:          4.00
+Total Negative Slack:              0.00
+No. of Violating Paths:               0
+Worst Hold Violation:              0.00
+Total Hold Violation:              0.00
+No. of Hold Violations:               0
+----------------------------------------
+
+
+Cell Count
+----------------------------------------
+Hierarchical Cell Count:              3
+Hierarchical Port Count:             86
+Leaf Cell Count:                    170
+Buf/Inv Cell Count:                  53
+Buf Cell Count:                      27
+Inv Cell Count:                      26
+CT Buf/Inv Cell Count:                0
+Combinational Cell Count:           143
+Sequential Cell Count:               27
+Macro Count:                          0
+----------------------------------------
+
+
+Area
+----------------------------------------
+Combinational Area:              157.74
+Noncombinational Area:           143.64
+Buf/Inv Area:                     35.38
+Total Buffer Area:                21.55
+Total Inverter Area:              13.83
+Macro/Black Box Area:              0.00
+Net Area:                             0
+Net XLength:                       0.00
+Net YLength:                       0.00
+----------------------------------------
+Cell Area (netlist):                            301.38
+Cell Area (netlist and physical only):          310.42
+Net Length:                        0.00
+
+
+Design Rules
+----------------------------------------
+Total Number of Nets:               199
+Nets with Violations:                 0
+Max Trans Violations:                 0
+Max Cap Violations:                   0
+----------------------------------------
+
+1

@@ -1,0 +1,114 @@
+****************************************
+Report : qor
+Design : transceiver
+Version: O-2018.06-SP1
+Date   : Wed Dec 23 11:23:18 2026
+****************************************
+Information: Timer using 'SI'. (TIM-050)
+Information: The stitching and editing of coupling caps is turned ON for design 'transceiver_sweep.nlib:transceiver_u070.design'. (TIM-125)
+Information: Design transceiver_u070 has 199 nets, 0 global routed, 197 detail routed. (NEX-024)
+Information: The RC mode used is DR for design 'transceiver'. (NEX-022)
+---extraction options---
+Corner: slow
+ late_cap_scale                : 1.
+ late_res_scale                : 1.
+ late_ccap_scale               : 1.
+ early_cap_scale               : 1.
+ early_res_scale               : 1.
+ early_ccap_scale              : 1.
+Corner: fast
+ late_cap_scale                : 1.
+ late_res_scale                : 1.
+ late_ccap_scale               : 1.
+ early_cap_scale               : 1.
+ early_res_scale               : 1.
+ early_ccap_scale              : 1.
+Global options:
+ late_ccap_threshold       : 0.003pf
+ late_ccap_ratio           : 0.03
+ reference_direction       : use_from_tluplus
+ real_metalfill_extraction : none
+ virtual_shield_extraction : true
+---app options---
+ host.max_cores                   : 1
+ extract.connect_open           : true
+ extract.incremental_extraction : true
+ extract.enable_coupling_cap    : true
+Extracting design: transceiver_u070 
+Information: coupling capacitance is created explicitly. (NEX-029)
+Information: 197 nets are successfully extracted. (NEX-028)
+Information: Advanced receiver model has not been enabled for detailed routed design. (TIM-204)
+Information: Update timing completed net estimation for all the timing graph nets (TIM-111)
+Information: Net estimation statistics: timing graph nets = 197, routed nets = 197, across physical hierarchy nets = 0, parasitics cached nets = 197, delay annotated nets = 0, parasitics annotated nets = 0, multi-voltage nets = 0. (TIM-112)
+
+
+Scenario           'func_fast'
+Timing Path Group  'clk'
+----------------------------------------
+Levels of Logic:                      3
+Critical Path Length:              0.22
+Critical Path Slack:               1.43
+Critical Path Clk Period:          4.00
+Total Negative Slack:              0.00
+No. of Violating Paths:               0
+Worst Hold Violation:              0.00
+Total Hold Violation:              0.00
+No. of Hold Violations:               0
+----------------------------------------
+
+Scenario           'func_slow'
+Timing Path Group  'clk'
+----------------------------------------
+Levels of Logic:                      3
+Critical Path Length:              0.22
+Critical Path Slack:               1.43
+Critical Path Clk Period:          4.00
+Total Negative Slack:              0.00
+No. of Violating Paths:               0
+Worst Hold Violation:              0.00
+Total Hold Violation:              0.00
+No. of Hold Violations:               0
+----------------------------------------
+
+
+Cell Count
+----------------------------------------
+Hierarchical Cell Count:              3
+Hierarchical Port Count:             86
+Leaf Cell Count:                    172
+Buf/Inv Cell Count:                  53
+Buf Cell Count:                      27
+Inv Cell Count:                      26
+CT Buf/Inv Cell Count:                0
+Combinational Cell Count:           145
+Sequential Cell Count:               27
+Macro Count:                          0
+----------------------------------------
+
+
+Area
+----------------------------------------
+Combinational Area:              162.53
+Noncombinational Area:           143.64
+Buf/Inv Area:                     35.38
+Total Buffer Area:                21.55
+Total Inverter Area:              13.83
+Macro/Black Box Area:              0.00
+Net Area:                             0
+Net XLength:                       0.00
+Net YLength:                       0.00
+----------------------------------------
+Cell Area (netlist):                            306.17
+Cell Area (netlist and physical only):          405.92
+Net Length:                        0.00
+
+
+Design Rules
+----------------------------------------
+Total Number of Nets:               199
+Nets with Violations:                 0
+Max Trans Violations:                 0
+Max Cap Violations:                   0
+----------------------------------------
+
+1

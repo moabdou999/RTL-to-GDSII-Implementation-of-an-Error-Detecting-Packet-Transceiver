@@ -1,0 +1,24 @@
+****************************************
+ Report : target skew and latency
+ Design : transceiver
+ Date   : Wed Dec 23 11:30:48 2026
+****************************************
+
+##Target Skew
+
+Clock                        Corner                        Target
+-----------------------------------------------------------------
+clk (mode func)              slow                          0.5
+
+##Target Latency
+
+Clock                        Corner                        Target
+-----------------------------------------------------------------
+clk (mode func)              slow                          0
+
+##Max Level Count
+
+Clock                                  Count
+-----------------------------------------------------------------
+No max level constraints found.
+1

@@ -1,0 +1,15 @@
+****************************************
+Report : congestion
+Design : transceiver
+Version: O-2018.06-SP1
+Date   : Wed Dec 23 11:31:10 2026
+****************************************
+
+Layer     |    overflow     |              # GRCs has
+Name      |  total  |  max  | overflow (%)      | max overflow
+---------------------------------------------------------------
+Both Dirs |      21 |     3 |      18  ( 1.44%) |       1
+H routing |      13 |     1 |      13  ( 2.08%) |      13
+V routing |       8 |     3 |       5  ( 0.80%) |       1
+
+1

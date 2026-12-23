@@ -1,0 +1,322 @@
+****************************************
+Report : timing
+        -path_type full
+        -delay_type min
+        -max_paths 10
+        -report_by design
+Design : transceiver
+Version: O-2018.06-SP1
+Date   : Wed Dec 23 11:23:18 2026
+****************************************
+Information: Timer using 'SI'. (TIM-050)
+
+  Startpoint: rx_inst/rx_error_reg (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rx_error (output port clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: min
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (propagated)                 0.0009      0.0009
+
+  rx_inst/rx_error_reg/CK (DFFR_X1)                0.0000      0.0009 r
+  rx_inst/rx_error_reg/Q (DFFR_X1)                 0.0799      0.0808 f
+  eco_cell_39_0/Z (BUF_X1)                         0.0207      0.1015 f
+  rx_error (out)                                  -0.0029      0.0986 f
+  data arrival time                                            0.0986
+
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  output external delay                            0.0400      0.0410
+  data required time                                           0.0410
+  ----------------------------------------------------------------------------
+  data required time                                           0.0410
+  data arrival time                                           -0.0986
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  0.0575
+
+
+
+  Startpoint: rx_inst/rx_data_reg_8_ (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rx_data[8] (output port clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: min
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (propagated)                 0.0008      0.0008
+
+  rx_inst/rx_data_reg_8_/CK (DFFR_X1)              0.0000      0.0008 r
+  rx_inst/rx_data_reg_8_/Q (DFFR_X1)               0.0799      0.0806 f
+  eco_cell_19_0/Z (BUF_X1)                         0.0204      0.1010 f
+  rx_data[8] (out)                                 0.0000      0.1010 f
+  data arrival time                                            0.1010
+
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  output external delay                            0.0400      0.0410
+  data required time                                           0.0410
+  ----------------------------------------------------------------------------
+  data required time                                           0.0410
+  data arrival time                                           -0.1010
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  0.0600
+
+
+
+  Startpoint: rx_inst/rx_data_reg_9_ (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rx_data[9] (output port clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: min
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (propagated)                 0.0007      0.0007
+
+  rx_inst/rx_data_reg_9_/CK (DFFR_X1)              0.0000      0.0007 r
+  rx_inst/rx_data_reg_9_/Q (DFFR_X1)               0.0797      0.0805 f
+  eco_cell_17_0/Z (BUF_X1)                         0.0206      0.1011 f
+  rx_data[9] (out)                                -0.0000      0.1010 f
+  data arrival time                                            0.1010
+
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  output external delay                            0.0400      0.0410
+  data required time                                           0.0410
+  ----------------------------------------------------------------------------
+  data required time                                           0.0410
+  data arrival time                                           -0.1010
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  0.0600
+
+
+
+  Startpoint: rx_inst/rx_data_reg_7_ (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rx_data[7] (output port clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: min
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (propagated)                 0.0008      0.0008
+
+  rx_inst/rx_data_reg_7_/CK (DFFR_X1)              0.0000      0.0008 r
+  rx_inst/rx_data_reg_7_/Q (DFFR_X1)               0.0798      0.0806 f
+  eco_cell_21_0/Z (BUF_X1)                         0.0205      0.1011 f
+  rx_data[7] (out)                                 0.0000      0.1011 f
+  data arrival time                                            0.1011
+
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  output external delay                            0.0400      0.0410
+  data required time                                           0.0410
+  ----------------------------------------------------------------------------
+  data required time                                           0.0410
+  data arrival time                                           -0.1011
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  0.0601
+
+
+
+  Startpoint: rx_inst/rx_valid_reg (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rx_valid (output port clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: min
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (propagated)                 0.0010      0.0010
+
+  rx_inst/rx_valid_reg/CK (DFFR_X1)                0.0000      0.0010 r
+  rx_inst/rx_valid_reg/Q (DFFR_X1)                 0.0803      0.0812 f
+  eco_cell_37_0/Z (BUF_X1)                         0.0204      0.1017 f
+  rx_valid (out)                                  -0.0004      0.1013 f
+  data arrival time                                            0.1013
+
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  output external delay                            0.0400      0.0410
+  data required time                                           0.0410
+  ----------------------------------------------------------------------------
+  data required time                                           0.0410
+  data arrival time                                           -0.1013
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  0.0603
+
+
+
+  Startpoint: rx_inst/rx_data_reg_1_ (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rx_data[1] (output port clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: min
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (propagated)                 0.0010      0.0010
+
+  rx_inst/rx_data_reg_1_/CK (DFFR_X1)              0.0000      0.0010 r
+  rx_inst/rx_data_reg_1_/Q (DFFR_X1)               0.0799      0.0809 f
+  eco_cell_33_0/Z (BUF_X1)                         0.0205      0.1014 f
+  rx_data[1] (out)                                -0.0000      0.1013 f
+  data arrival time                                            0.1013
+
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  output external delay                            0.0400      0.0410
+  data required time                                           0.0410
+  ----------------------------------------------------------------------------
+  data required time                                           0.0410
+  data arrival time                                           -0.1013
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  0.0603
+
+
+
+  Startpoint: rx_inst/rx_data_reg_3_ (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rx_data[3] (output port clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: min
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (propagated)                 0.0010      0.0010
+
+  rx_inst/rx_data_reg_3_/CK (DFFR_X1)              0.0000      0.0010 r
+  rx_inst/rx_data_reg_3_/Q (DFFR_X1)               0.0801      0.0812 f
+  eco_cell_29_0/Z (BUF_X1)                         0.0205      0.1016 f
+  rx_data[3] (out)                                -0.0001      0.1015 f
+  data arrival time                                            0.1015
+
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  output external delay                            0.0400      0.0410
+  data required time                                           0.0410
+  ----------------------------------------------------------------------------
+  data required time                                           0.0410
+  data arrival time                                           -0.1015
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  0.0605
+
+
+
+  Startpoint: rx_inst/rx_data_reg_4_ (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rx_data[4] (output port clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: min
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (propagated)                 0.0010      0.0010
+
+  rx_inst/rx_data_reg_4_/CK (DFFR_X1)              0.0000      0.0010 r
+  rx_inst/rx_data_reg_4_/Q (DFFR_X1)               0.0802      0.0812 f
+  eco_cell_27_0/Z (BUF_X1)                         0.0204      0.1016 f
+  rx_data[4] (out)                                 0.0000      0.1016 f
+  data arrival time                                            0.1016
+
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  output external delay                            0.0400      0.0410
+  data required time                                           0.0410
+  ----------------------------------------------------------------------------
+  data required time                                           0.0410
+  data arrival time                                           -0.1016
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  0.0606
+
+
+
+  Startpoint: rx_inst/rx_data_reg_0_ (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rx_data[0] (output port clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: min
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (propagated)                 0.0010      0.0010
+
+  rx_inst/rx_data_reg_0_/CK (DFFR_X1)              0.0000      0.0010 r
+  rx_inst/rx_data_reg_0_/Q (DFFR_X1)               0.0800      0.0810 f
+  eco_cell_35_0/Z (BUF_X1)                         0.0206      0.1017 f
+  rx_data[0] (out)                                 0.0000      0.1017 f
+  data arrival time                                            0.1017
+
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  output external delay                            0.0400      0.0410
+  data required time                                           0.0410
+  ----------------------------------------------------------------------------
+  data required time                                           0.0410
+  data arrival time                                           -0.1017
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  0.0607
+
+
+
+  Startpoint: rx_inst/rx_data_reg_5_ (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rx_data[5] (output port clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: min
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (propagated)                 0.0010      0.0010
+
+  rx_inst/rx_data_reg_5_/CK (DFFR_X1)              0.0000      0.0010 r
+  rx_inst/rx_data_reg_5_/Q (DFFR_X1)               0.0800      0.0810 f
+  eco_cell_25_0/Z (BUF_X1)                         0.0208      0.1018 f
+  rx_data[5] (out)                                 0.0000      0.1019 f
+  data arrival time                                            0.1019
+
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  output external delay                            0.0400      0.0410
+  data required time                                           0.0410
+  ----------------------------------------------------------------------------
+  data required time                                           0.0410
+  data arrival time                                           -0.1019
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  0.0608
+
+
+1

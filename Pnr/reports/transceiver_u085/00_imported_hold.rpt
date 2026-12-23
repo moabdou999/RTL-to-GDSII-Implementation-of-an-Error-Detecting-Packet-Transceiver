@@ -1,0 +1,42 @@
+****************************************
+Report : timing
+        -path_type full
+        -delay_type min
+        -max_paths 1
+        -report_by design
+Design : transceiver
+Version: O-2018.06-SP1
+Date   : Wed Dec 23 11:36:03 2026
+****************************************
+
+  Startpoint: rx_inst/rx_error_reg (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rx_error (output port clocked by clk)
+  Mode: func
+  Corner: slow
+  Scenario: func_slow
+  Path Group: clk
+  Path Type: min
+
+  Point                                            Incr      Path  
+  ------------------------------------------------------------------------
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (propagated)                 0.00      0.00
+
+  rx_inst/rx_error_reg/CK (DFFR_X1)                0.00      0.00 r
+  rx_inst/rx_error_reg/Q (DFFR_X1)                 0.08      0.08 f
+  eco_cell_39_0/Z (BUF_X1)                         0.02      0.10 f
+  rx_error (out)                                   0.00      0.10 f
+  data arrival time                                          0.10
+
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+  output external delay                            0.04      0.04
+  data required time                                         0.04
+  ------------------------------------------------------------------------
+  data required time                                         0.04
+  data arrival time                                         -0.10
+  ------------------------------------------------------------------------
+  slack (MET)                                                0.06
+
+
+1

@@ -1,0 +1,759 @@
+
+                                 PrimeTime (R)
+
+               Version O-2018.06-SP1 for linux64 - Jul 19, 2018 
+
+                    Copyright (c) 1988 - 2018 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+            or distribution of this software is strictly prohibited.
+# ==============================================================================
+# pt_pnr.tcl - Multi-corner post-layout STA (and hold-ECO generator) for transceiver
+#
+# Layouts analyzed (written by pnr.tcl): utilizations 0.85, 0.70, 0.50
+#   output/transceiver_u<NNN>/transceiver_icc_nopg.v
+#   output/transceiver_u<NNN>/transceiver.spef.max*  /  transceiver.spef.min*
+# <NNN> = round(util*100) with %03d  (0.85 -> u085, 0.70 -> u070, 0.50 -> u050)
+# Constraints come from cons.tcl in the Pnr folder.
+#
+# Two modes (set "mode" below):
+#   check : STA at SS125, SSn40, TT, FF, FFn40 (max and min SPEF) -> pt_reports/
+#           pt_summary.txt (SetupWNS HoldAllWNS HoldClkWNS ResetRemWNS)
+#   eco   : at SS125 (worst hold corner, min SPEF) run fix_eco_timing -type hold and
+#           write output/transceiver_u<NNN>/hold_fix.tcl. Needs PrimeTime-ECO license.
+#           pnr.tcl sources hold_fix.tcl on its next run.
+#
+# Typical sequence:  1) pnr.tcl for each util  2) mode=eco  3) pnr.tcl again for each
+#                    util (applies the ECO)    4) mode=check
+#
+# Run (Linux VM):  cd /mnt/hgfs/shared_folder/work/Pnr
+#                  pt_shell -f pt_pnr.tcl | tee pt_pnr.log
+#
+# Tool note: pt_shell prints "Error: Library Compiler executable path is not set.
+# (PT-063)" if SYNOPSYS_LC_ROOT is unset; libraries here are precompiled .db files, so
+# exporting SYNOPSYS_LC_ROOT=$HOME/lc_stub (stub dir with executable bin/lc_shell)
+# silences it.
+# ==============================================================================
+set mode  check        ;# check | eco
+check
+set design    transceiver
+transceiver
+set pnr_dir   "/mnt/hgfs/shared_folder/work/Pnr"
+/mnt/hgfs/shared_folder/work/Pnr
+set sc_dir    "/mnt/hgfs/shared_folder/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM"
+/mnt/hgfs/shared_folder/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM
+set cons_file "$pnr_dir/cons.tcl"
+/mnt/hgfs/shared_folder/work/Pnr/cons.tcl
+set out_root  "$pnr_dir/output"
+/mnt/hgfs/shared_folder/work/Pnr/output
+set rpt_dir   "$pnr_dir/pt_reports"
+/mnt/hgfs/shared_folder/work/Pnr/pt_reports
+file mkdir $rpt_dir
+set util_list {0.85 0.70 0.50}
+0.85 0.70 0.50
+# hold-ECO settings
+set eco_lib      NangateOpenCellLibrary_ss0p95v125c.db
+NangateOpenCellLibrary_ss0p95v125c.db
+set eco_opcond   slow
+slow
+set eco_buffers  {BUF_X1 BUF_X2}
+BUF_X1 BUF_X2
+set eco_hold_margin 0.02
+0.02
+# corner tag, liberty DB, operating condition
+set corner_libs {
+    SS125 NangateOpenCellLibrary_ss0p95v125c.db slow
+    SSn40 NangateOpenCellLibrary_ss0p95vn40c.db worst_low
+    TT    NangateOpenCellLibrary_tt1p1v25c.db   typical
+    FF    NangateOpenCellLibrary_ff1p25v0c.db   fast
+    FFn40 NangateOpenCellLibrary_ff1p25vn40c.db low_temp
+}
+
+    SS125 NangateOpenCellLibrary_ss0p95v125c.db slow
+    SSn40 NangateOpenCellLibrary_ss0p95vn40c.db worst_low
+    TT    NangateOpenCellLibrary_tt1p1v25c.db   typical
+    FF    NangateOpenCellLibrary_ff1p25v0c.db   fast
+    FFn40 NangateOpenCellLibrary_ff1p25vn40c.db low_temp
+
+if {$mode ne "check" && $mode ne "eco"} { error "mode must be check or eco (got '$mode')" }
+# layouts to analyze: {tag netlist spef_max spef_min}
+set layouts {}
+foreach util $util_list {
+    set tag [format "u%03d" [expr {int(round($util * 100))}]]
+    set d   "$out_root/${design}_${tag}"
+    set net "$d/${design}_icc_nopg.v"
+    set smax [lindex [glob -nocomplain "$d/${design}.spef.max*"] 0]
+    set smin [lindex [glob -nocomplain "$d/${design}.spef.min*"] 0]
+    if {[file exists $net] && $smax ne "" && $smin ne ""} {
+        lappend layouts [list $tag $net $smax $smin $d]
+    } else {
+        puts "SKIP $tag: missing export files in $d"
+    }
+}
+if {[llength $layouts] == 0} {
+    puts "ERROR: no layouts found to analyze; run icc2_shell -f pnr.tcl first"
+    exit
+}
+proc logical_netlist {netlist} {
+    set dst "/tmp/[file tail $netlist]"
+    set fi [open $netlist r]
+    set fo [open $dst w]
+    set stripped 0
+    while {[gets $fi line] >= 0} {
+        if {[regexp {^\s*(TAP|FILLCELL_[A-Za-z0-9_]+)\s+\S+\s*\(\s*\)\s*;} $line]} {
+            incr stripped
+            continue
+        }
+        puts $fo $line
+    }
+    close $fi
+    close $fo
+    puts "STAGE: stripped $stripped physical-only TAP/FILLCELL instances from [file tail $netlist]"
+    return $dst
+}
+proc load_layout {design netlist spef lib opcond sc_dir cons_file} {
+    if {[sizeof_collection [get_designs -quiet *]] > 0} { remove_design -all }
+    set ::search_path    [list . $sc_dir]
+    set ::target_library [list $lib]
+    set ::link_library   [list * $lib]
+    read_verilog [logical_netlist $netlist]
+    current_design $design
+    link_design
+    set_operating_conditions $opcond
+    read_parasitics -format spef $spef
+    source $cons_file
+    set_propagated_clock [all_clocks]
+}
+# ------------------------------------------------------------------------------
+# mode eco: generate hold_fix.tcl at SS125
+# ------------------------------------------------------------------------------
+if {$mode eq "eco"} {
+    foreach lay $layouts {
+        lassign $lay point netlist spef_max spef_min d
+        puts "==== $point : hold ECO @ SS125 ===="
+        load_layout $design $netlist $spef_min $eco_lib $eco_opcond $sc_dir $cons_file
+        report_timing -delay_type min -max_paths 5 -slack_lesser_than 1000 > "$rpt_dir/${point}_eco_before_hold.rpt"
+        if {[catch {fix_eco_timing -type hold -buffer_list $eco_buffers                     -hold_margin $eco_hold_margin -verbose} msg]} {
+            puts "ERROR $point: fix_eco_timing failed: $msg"
+            puts "      (PrimeTime-ECO license missing?)"
+            continue
+        }
+        report_timing -delay_type min -max_paths 5 -slack_lesser_than 1000 > "$rpt_dir/${point}_eco_after_hold.rpt"
+        report_timing -delay_type max -max_paths 5 -slack_lesser_than 1000 > "$rpt_dir/${point}_eco_after_setup.rpt"
+        report_constraint -all_violators                                   > "$rpt_dir/${point}_eco_after_violators.rpt"
+        write_changes -format icc2tcl -output "$d/hold_fix.tcl"
+        puts "WROTE $d/hold_fix.tcl"
+    }
+    exit
+}
+# ------------------------------------------------------------------------------
+# mode check: multi-corner STA
+# ------------------------------------------------------------------------------
+set sum_fp [open "$rpt_dir/pt_summary.txt" w]
+file28
+puts $sum_fp [format "%-6s %-6s %-5s %-10s %-11s %-11s %-11s %-11s" Point Corner Mode OpCond SetupWNS HoldAllWNS HoldClkWNS ResetRemWNS]
+puts $sum_fp [string repeat "-" 88]
+foreach lay $layouts {
+    lassign $lay point netlist spef_max spef_min d
+    puts "==== $point ===="
+    foreach {ctag lib opcond} $corner_libs {
+        foreach {mode_t spef} [list max $spef_max min $spef_min] {
+            set base "$rpt_dir/${point}_${ctag}_${mode_t}"
+
+            load_layout $design $netlist $spef $lib $opcond $sc_dir $cons_file
+
+            check_timing -verbose > "${base}_check_timing.rpt"
+            report_timing -delay_type max -max_paths 10 -slack_lesser_than 1000 > "${base}_setup.rpt"
+            report_timing -delay_type min -max_paths 10 -slack_lesser_than 1000 > "${base}_hold.rpt"
+            report_timing -delay_type min -group clk -max_paths 10 -slack_lesser_than 1000 > "${base}_hold_clk.rpt"
+            report_timing -delay_type min -from [get_ports rst_n] -max_paths 5 -slack_lesser_than 1000 > "${base}_reset_removal.rpt"
+            report_timing -delay_type max -from [get_ports rst_n] -max_paths 5 -slack_lesser_than 1000 > "${base}_reset_recovery.rpt"
+            report_constraint -all_violators > "${base}_violators.rpt"
+
+            set sp "N/A"; set hp "N/A"; set hc "N/A"; set hr "N/A"
+            if {![catch {get_attribute [get_timing_paths -delay_type max -max_paths 1] slack} v]} { set sp $v }
+            if {![catch {get_attribute [get_timing_paths -delay_type min -max_paths 1] slack} v]} { set hp $v }
+            if {![catch {get_attribute [get_timing_paths -delay_type min -group clk -max_paths 1] slack} v]} { set hc $v }
+            if {![catch {get_attribute [get_timing_paths -delay_type min -from [get_ports rst_n] -max_paths 1] slack} v]} { set hr $v }
+            puts $sum_fp [format "%-6s %-6s %-5s %-10s %-11s %-11s %-11s %-11s"                 $point $ctag $mode_t $opcond $sp $hp $hc $hr]
+            flush $sum_fp
+            puts "DONE $point $ctag $mode_t  setup=$sp hold_all=$hp clk_hold=$hc reset_rem=$hr"
+        }
+    }
+}
+==== u085 ====
+STAGE: stripped 112 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Loading db file '/mnt/hgfs/shared_folder/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95v125c.db'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: total 117 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u085 SS125 max  setup=0.810839 hold_all=0.105148 clk_hold=0.227846 reset_rem=0.105148
+Removing design 'transceiver'...
+STAGE: stripped 112 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: total 117 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u085 SS125 min  setup=0.814634 hold_all=0.105937 clk_hold=0.227654 reset_rem=0.105937
+Removing design 'transceiver'...
+STAGE: stripped 112 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Loading db file '/mnt/hgfs/shared_folder/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95vn40c.db'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: total 251 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u085 SSn40 max  setup=1.430010 hold_all=0.060896 clk_hold=0.060896 reset_rem=0.753665
+Removing design 'transceiver'...
+STAGE: stripped 112 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: total 251 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u085 SSn40 min  setup=1.431003 hold_all=0.060795 clk_hold=0.060795 reset_rem=0.753785
+Removing design 'transceiver'...
+STAGE: stripped 112 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Loading db file '/mnt/hgfs/shared_folder/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_tt1p1v25c.db'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: total 385 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u085 TT max  setup=1.405684 hold_all=0.066668 clk_hold=0.066668 reset_rem=0.703088
+Removing design 'transceiver'...
+STAGE: stripped 112 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: total 385 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u085 TT min  setup=1.406784 hold_all=0.066564 clk_hold=0.066564 reset_rem=0.703313
+Removing design 'transceiver'...
+STAGE: stripped 112 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Loading db file '/mnt/hgfs/shared_folder/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: total 519 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u085 FF max  setup=1.505275 hold_all=0.025675 clk_hold=0.025675 reset_rem=0.796495
+Removing design 'transceiver'...
+STAGE: stripped 112 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: total 519 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u085 FF min  setup=1.506233 hold_all=0.025604 clk_hold=0.025604 reset_rem=0.796620
+Removing design 'transceiver'...
+STAGE: stripped 112 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Loading db file '/mnt/hgfs/shared_folder/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25vn40c.db'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u085 FFn40 max  setup=1.532168 hold_all=0.013647 clk_hold=0.013647 reset_rem=0.831722
+Removing design 'transceiver'...
+STAGE: stripped 112 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u085 FFn40 min  setup=1.532927 hold_all=0.013585 clk_hold=0.013585 reset_rem=0.831790
+==== u070 ====
+Removing design 'transceiver'...
+STAGE: stripped 307 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u070 SS125 max  setup=0.810850 hold_all=0.104456 clk_hold=0.227438 reset_rem=0.104456
+Removing design 'transceiver'...
+STAGE: stripped 307 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u070 SS125 min  setup=0.814397 hold_all=0.105199 clk_hold=0.227273 reset_rem=0.105199
+Removing design 'transceiver'...
+STAGE: stripped 307 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u070 SSn40 max  setup=1.429900 hold_all=0.061104 clk_hold=0.061104 reset_rem=0.753249
+Removing design 'transceiver'...
+STAGE: stripped 307 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u070 SSn40 min  setup=1.430822 hold_all=0.060994 clk_hold=0.060994 reset_rem=0.753364
+Removing design 'transceiver'...
+STAGE: stripped 307 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u070 TT max  setup=1.405693 hold_all=0.066883 clk_hold=0.066883 reset_rem=0.702750
+Removing design 'transceiver'...
+STAGE: stripped 307 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u070 TT min  setup=1.406714 hold_all=0.066770 clk_hold=0.066770 reset_rem=0.702963
+Removing design 'transceiver'...
+STAGE: stripped 307 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u070 FF max  setup=1.504841 hold_all=0.025829 clk_hold=0.025829 reset_rem=0.796042
+Removing design 'transceiver'...
+STAGE: stripped 307 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u070 FF min  setup=1.505814 hold_all=0.025751 clk_hold=0.025751 reset_rem=0.796162
+Removing design 'transceiver'...
+STAGE: stripped 307 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u070 FFn40 max  setup=1.531655 hold_all=0.013786 clk_hold=0.013786 reset_rem=0.831122
+Removing design 'transceiver'...
+STAGE: stripped 307 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u070 FFn40 min  setup=1.532432 hold_all=0.013717 clk_hold=0.013717 reset_rem=0.831190
+==== u050 ====
+Removing design 'transceiver'...
+STAGE: stripped 439 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u050 SS125 max  setup=0.805693 hold_all=0.104230 clk_hold=0.226931 reset_rem=0.104230
+Removing design 'transceiver'...
+STAGE: stripped 439 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u050 SS125 min  setup=0.809425 hold_all=0.104960 clk_hold=0.226805 reset_rem=0.104960
+Removing design 'transceiver'...
+STAGE: stripped 439 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u050 SSn40 max  setup=1.428115 hold_all=0.061604 clk_hold=0.061604 reset_rem=0.753302
+Removing design 'transceiver'...
+STAGE: stripped 439 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u050 SSn40 min  setup=1.429089 hold_all=0.061476 clk_hold=0.061476 reset_rem=0.753415
+Removing design 'transceiver'...
+STAGE: stripped 439 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u050 TT max  setup=1.403797 hold_all=0.067387 clk_hold=0.067387 reset_rem=0.702888
+Removing design 'transceiver'...
+STAGE: stripped 439 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u050 TT min  setup=1.404860 hold_all=0.067255 clk_hold=0.067255 reset_rem=0.703097
+Removing design 'transceiver'...
+STAGE: stripped 439 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u050 FF max  setup=1.506227 hold_all=0.026199 clk_hold=0.026199 reset_rem=0.796152
+Removing design 'transceiver'...
+STAGE: stripped 439 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u050 FF min  setup=1.507113 hold_all=0.026109 clk_hold=0.026109 reset_rem=0.796270
+Removing design 'transceiver'...
+STAGE: stripped 439 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u050 FFn40 max  setup=1.532344 hold_all=0.014122 clk_hold=0.014122 reset_rem=0.831414
+Removing design 'transceiver'...
+STAGE: stripped 439 physical-only TAP/FILLCELL instances from transceiver_icc_nopg.v
+Information: current_design won't return any data before link (DES-071)
+Loading verilog file '/tmp/transceiver_icc_nopg.v'
+Linking design transceiver...
+Removed 2 unconnected cells and blackboxes.
+Information: Removing 3 unneeded designs..... (LNK-034)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95v125c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c..... (LNK-045)
+Information: 134 (100.00%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c..... (LNK-045)
+Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ff1p25vn40c..... (LNK-045)
+Information: total 653 library cells are unused (LNK-046)
+Design 'transceiver' was successfully linked.
+Information: There are 202 leaf cells, ports, hiers and 277 nets in the design (LNK-047)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+1
+DONE u050 FFn40 min  setup=1.532815 hold_all=0.014043 clk_hold=0.014043 reset_rem=0.831480
+puts $sum_fp [string repeat "-" 88]
+close $sum_fp
+exitInformation: Defining new variable 'hc'. (CMD-041)
+Information: Defining new variable 'point'. (CMD-041)
+Information: Defining new variable 'hp'. (CMD-041)
+Information: Defining new variable 'hr'. (CMD-041)
+Information: Defining new variable 'eco_hold_margin'. (CMD-041)
+Information: Defining new variable 'd'. (CMD-041)
+Information: Defining new variable 'netlist'. (CMD-041)
+Information: Defining new variable 'v'. (CMD-041)
+Information: Defining new variable 'sp'. (CMD-041)
+Information: Defining new variable 'spef_max'. (CMD-041)
+Information: Defining new variable 'tag'. (CMD-041)
+Information: Defining new variable 'util_list'. (CMD-041)
+Information: Defining new variable 'spef_min'. (CMD-041)
+Information: Defining new variable 'sum_fp'. (CMD-041)
+Information: Defining new variable 'eco_buffers'. (CMD-041)
+Information: Defining new variable 'corner_libs'. (CMD-041)
+Information: Defining new variable 'mode'. (CMD-041)
+Information: Defining new variable 'sc_dir'. (CMD-041)
+Information: Defining new variable 'cons_file'. (CMD-041)
+Information: Defining new variable 'smax'. (CMD-041)
+Information: Defining new variable 'util'. (CMD-041)
+Information: Defining new variable 'out_root'. (CMD-041)
+Information: Defining new variable 'lay'. (CMD-041)
+Information: Defining new variable 'pnr_dir'. (CMD-041)
+Information: Defining new variable 'smin'. (CMD-041)
+Information: Defining new variable 'base'. (CMD-041)
+Information: Defining new variable 'lib'. (CMD-041)
+Information: Defining new variable 'ctag'. (CMD-041)
+Information: Defining new variable 'layouts'. (CMD-041)
+Information: Defining new variable 'rpt_dir'. (CMD-041)
+Information: Defining new variable 'net'. (CMD-041)
+Information: Defining new variable 'eco_opcond'. (CMD-041)
+Information: Defining new variable 'spef'. (CMD-041)
+Information: Defining new variable 'opcond'. (CMD-041)
+Information: Defining new variable 'eco_lib'. (CMD-041)
+Information: Defining new variable 'mode_t'. (CMD-041)
+Information: Defining new variable 'design'. (CMD-041)
+
+Timing updates: 30 (30 implicit, 0 explicit) (0 incremental, 30 full, 0 logical)
+Noise updates: 0 (0 implicit, 0 explicit) (0 incremental, 0 full)
+Maximum memory usage for this session: 1015.75 MB
+CPU usage for this session: 35 seconds 
+Elapsed time for this session: 23 seconds
+Diagnostics summary: 90 warnings, 317 informationals
+
+Thank you for using pt_shell!

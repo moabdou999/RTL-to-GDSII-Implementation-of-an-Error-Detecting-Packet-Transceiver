@@ -1,0 +1,32 @@
+Information: Checking 'no_input_delay'.
+Information: Checking 'no_driving_cell'.
+Warning: There are 14 ports with parasitics but with no driving cell.
+
+Ports
+------------------------------------------------------------
+clk
+rst_n
+tx_data[0]
+tx_data[1]
+tx_data[2]
+tx_data[3]
+tx_data[4]
+tx_data[5]
+tx_data[6]
+tx_data[7]
+tx_data[8]
+tx_data[9]
+tx_data[10]
+tx_start
+
+Information: Checking 'unconstrained_endpoints'.
+Information: Checking 'unexpandable_clocks'.
+Information: Checking 'latch_fanout'.
+Information: Checking 'no_clock'.
+Information: Checking 'partial_input_delay'.
+Information: Checking 'generic'.
+Information: Checking 'loops'.
+Information: Checking 'generated_clocks'.
+Information: Checking 'pulse_clock_non_pulse_clock_merge'.
+Information: Checking 'pll_configuration'.
+0

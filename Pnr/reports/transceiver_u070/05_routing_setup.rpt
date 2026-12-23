@@ -1,0 +1,370 @@
+****************************************
+Report : timing
+        -path_type full
+        -delay_type max
+        -max_paths 10
+        -report_by design
+Design : transceiver
+Version: O-2018.06-SP1
+Date   : Wed Dec 23 11:23:16 2026
+****************************************
+Information: Timer using 'SI'. (TIM-050)
+
+  Startpoint: tx_inst/current_state_reg_0_ (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: tx_busy (output port clocked by clk)
+  Mode: func
+  Corner: slow
+  Scenario: func_slow
+  Path Group: clk
+  Path Type: max
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (propagated)                 0.0052      0.0052
+
+  tx_inst/current_state_reg_0_/CK (DFFR_X1)        0.0000      0.0052 r
+  tx_inst/current_state_reg_0_/Q (DFFR_X1)         0.0944      0.0995 r
+  tx_inst/U17/ZN (OR2_X1)                          0.0739      0.1734 r
+  tx_inst/U10/ZN (NAND2_X1)                        0.0274      0.2008 f
+  eco_cell_13_0/Z (BUF_X1)                         0.0255      0.2263 f
+  tx_busy (out)                                    0.0000      0.2263 f
+  data arrival time                                            0.2263
+
+  clock clk (rise edge)                            4.0000      4.0000
+  clock network delay (ideal)                      0.0055      4.0055
+  clock uncertainty                               -0.3500      3.6555
+  output external delay                           -2.0000      1.6555
+  data required time                                           1.6555
+  ----------------------------------------------------------------------------
+  data required time                                           1.6555
+  data arrival time                                           -0.2263
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  1.4292
+
+
+
+  Startpoint: tx_start (input port clocked by clk)
+  Endpoint: tx_inst/data_reg_reg_8_ (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: max
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  input external delay                             2.0000      2.0010
+
+  tx_start (in)                                    0.0000      2.0010 r
+  eco_cell_0/Z (BUF_X1)                            0.0160      2.0170 r
+  tx_inst/U25/ZN (AND2_X1)                         0.0675      2.0845 r
+  tx_inst/U8/ZN (INV_X1)                           0.0490      2.1336 f
+  tx_inst/U42/ZN (OAI22_X1)                        0.0383      2.1719 r
+  tx_inst/data_reg_reg_8_/D (DFFR_X1)              0.0001      2.1719 r
+  data arrival time                                            2.1719
+
+  clock clk (rise edge)                            4.0000      4.0000
+  clock network delay (propagated)                 0.0011      4.0011
+  tx_inst/data_reg_reg_8_/CK (DFFR_X1)             0.0000      4.0011 r
+  clock uncertainty                               -0.3500      3.6511
+  library setup time                              -0.0377      3.6134
+  data required time                                           3.6133
+  ----------------------------------------------------------------------------
+  data required time                                           3.6133
+  data arrival time                                           -2.1719
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  1.4414
+
+
+
+  Startpoint: tx_start (input port clocked by clk)
+  Endpoint: tx_inst/data_reg_reg_5_ (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: max
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  input external delay                             2.0000      2.0010
+
+  tx_start (in)                                    0.0000      2.0010 r
+  eco_cell_0/Z (BUF_X1)                            0.0160      2.0170 r
+  tx_inst/U25/ZN (AND2_X1)                         0.0675      2.0845 r
+  tx_inst/U8/ZN (INV_X1)                           0.0490      2.1336 f
+  tx_inst/U36/ZN (OAI22_X1)                        0.0371      2.1707 r
+  tx_inst/data_reg_reg_5_/D (DFFR_X1)              0.0000      2.1707 r
+  data arrival time                                            2.1707
+
+  clock clk (rise edge)                            4.0000      4.0000
+  clock network delay (propagated)                 0.0009      4.0009
+  tx_inst/data_reg_reg_5_/CK (DFFR_X1)             0.0000      4.0009 r
+  clock uncertainty                               -0.3500      3.6509
+  library setup time                              -0.0375      3.6134
+  data required time                                           3.6134
+  ----------------------------------------------------------------------------
+  data required time                                           3.6134
+  data arrival time                                           -2.1707
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  1.4426
+
+
+
+  Startpoint: tx_start (input port clocked by clk)
+  Endpoint: tx_inst/data_reg_reg_10_ (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: max
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  input external delay                             2.0000      2.0010
+
+  tx_start (in)                                    0.0000      2.0010 r
+  eco_cell_0/Z (BUF_X1)                            0.0160      2.0170 r
+  tx_inst/U25/ZN (AND2_X1)                         0.0675      2.0845 r
+  tx_inst/U8/ZN (INV_X1)                           0.0490      2.1336 f
+  tx_inst/U46/ZN (OAI22_X1)                        0.0373      2.1709 r
+  tx_inst/data_reg_reg_10_/D (DFFR_X1)             0.0001      2.1709 r
+  data arrival time                                            2.1709
+
+  clock clk (rise edge)                            4.0000      4.0000
+  clock network delay (propagated)                 0.0010      4.0010
+  tx_inst/data_reg_reg_10_/CK (DFFR_X1)            0.0000      4.0010 r
+  clock uncertainty                               -0.3500      3.6510
+  library setup time                              -0.0374      3.6137
+  data required time                                           3.6137
+  ----------------------------------------------------------------------------
+  data required time                                           3.6137
+  data arrival time                                           -2.1709
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  1.4427
+
+
+
+  Startpoint: tx_start (input port clocked by clk)
+  Endpoint: tx_inst/data_reg_reg_3_ (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: max
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  input external delay                             2.0000      2.0010
+
+  tx_start (in)                                    0.0000      2.0010 r
+  eco_cell_0/Z (BUF_X1)                            0.0160      2.0170 r
+  tx_inst/U25/ZN (AND2_X1)                         0.0675      2.0845 r
+  tx_inst/U8/ZN (INV_X1)                           0.0490      2.1336 f
+  tx_inst/U32/ZN (OAI22_X1)                        0.0366      2.1702 r
+  tx_inst/data_reg_reg_3_/D (DFFR_X1)              0.0000      2.1702 r
+  data arrival time                                            2.1702
+
+  clock clk (rise edge)                            4.0000      4.0000
+  clock network delay (propagated)                 0.0006      4.0006
+  tx_inst/data_reg_reg_3_/CK (DFFR_X1)             0.0000      4.0006 r
+  clock uncertainty                               -0.3500      3.6506
+  library setup time                              -0.0373      3.6133
+  data required time                                           3.6133
+  ----------------------------------------------------------------------------
+  data required time                                           3.6133
+  data arrival time                                           -2.1702
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  1.4430
+
+
+
+  Startpoint: tx_start (input port clocked by clk)
+  Endpoint: tx_inst/data_reg_reg_9_ (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: max
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  input external delay                             2.0000      2.0010
+
+  tx_start (in)                                    0.0000      2.0010 r
+  eco_cell_0/Z (BUF_X1)                            0.0160      2.0170 r
+  tx_inst/U25/ZN (AND2_X1)                         0.0675      2.0845 r
+  tx_inst/U8/ZN (INV_X1)                           0.0490      2.1336 f
+  tx_inst/U44/ZN (OAI22_X1)                        0.0368      2.1704 r
+  tx_inst/data_reg_reg_9_/D (DFFR_X1)              0.0000      2.1704 r
+  data arrival time                                            2.1704
+
+  clock clk (rise edge)                            4.0000      4.0000
+  clock network delay (propagated)                 0.0011      4.0011
+  tx_inst/data_reg_reg_9_/CK (DFFR_X1)             0.0000      4.0011 r
+  clock uncertainty                               -0.3500      3.6511
+  library setup time                              -0.0372      3.6139
+  data required time                                           3.6139
+  ----------------------------------------------------------------------------
+  data required time                                           3.6139
+  data arrival time                                           -2.1704
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  1.4435
+
+
+
+  Startpoint: tx_start (input port clocked by clk)
+  Endpoint: tx_inst/data_reg_reg_0_ (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: max
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  input external delay                             2.0000      2.0010
+
+  tx_start (in)                                    0.0000      2.0010 r
+  eco_cell_0/Z (BUF_X1)                            0.0160      2.0170 r
+  tx_inst/U25/ZN (AND2_X1)                         0.0675      2.0845 r
+  tx_inst/U8/ZN (INV_X1)                           0.0490      2.1336 f
+  tx_inst/U26/ZN (OAI22_X1)                        0.0362      2.1698 r
+  tx_inst/data_reg_reg_0_/D (DFFR_X1)              0.0000      2.1698 r
+  data arrival time                                            2.1698
+
+  clock clk (rise edge)                            4.0000      4.0000
+  clock network delay (propagated)                 0.0005      4.0005
+  tx_inst/data_reg_reg_0_/CK (DFFR_X1)             0.0000      4.0005 r
+  clock uncertainty                               -0.3500      3.6505
+  library setup time                              -0.0371      3.6134
+  data required time                                           3.6134
+  ----------------------------------------------------------------------------
+  data required time                                           3.6134
+  data arrival time                                           -2.1698
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  1.4435
+
+
+
+  Startpoint: tx_start (input port clocked by clk)
+  Endpoint: tx_inst/data_reg_reg_7_ (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: max
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  input external delay                             2.0000      2.0010
+
+  tx_start (in)                                    0.0000      2.0010 r
+  eco_cell_0/Z (BUF_X1)                            0.0160      2.0170 r
+  tx_inst/U25/ZN (AND2_X1)                         0.0675      2.0845 r
+  tx_inst/U8/ZN (INV_X1)                           0.0490      2.1336 f
+  tx_inst/U40/ZN (OAI22_X1)                        0.0367      2.1702 r
+  tx_inst/data_reg_reg_7_/D (DFFR_X1)              0.0000      2.1703 r
+  data arrival time                                            2.1703
+
+  clock clk (rise edge)                            4.0000      4.0000
+  clock network delay (propagated)                 0.0011      4.0011
+  tx_inst/data_reg_reg_7_/CK (DFFR_X1)             0.0000      4.0011 r
+  clock uncertainty                               -0.3500      3.6511
+  library setup time                              -0.0371      3.6140
+  data required time                                           3.6140
+  ----------------------------------------------------------------------------
+  data required time                                           3.6140
+  data arrival time                                           -2.1703
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  1.4437
+
+
+
+  Startpoint: tx_start (input port clocked by clk)
+  Endpoint: tx_inst/data_reg_reg_1_ (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: fast
+  Scenario: func_fast
+  Path Group: clk
+  Path Type: max
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0010      0.0010
+  input external delay                             2.0000      2.0010
+
+  tx_start (in)                                    0.0000      2.0010 r
+  eco_cell_0/Z (BUF_X1)                            0.0160      2.0170 r
+  tx_inst/U25/ZN (AND2_X1)                         0.0675      2.0845 r
+  tx_inst/U8/ZN (INV_X1)                           0.0490      2.1336 f
+  tx_inst/U28/ZN (OAI22_X1)                        0.0360      2.1696 r
+  tx_inst/data_reg_reg_1_/D (DFFR_X1)              0.0000      2.1696 r
+  data arrival time                                            2.1696
+
+  clock clk (rise edge)                            4.0000      4.0000
+  clock network delay (propagated)                 0.0006      4.0006
+  tx_inst/data_reg_reg_1_/CK (DFFR_X1)             0.0000      4.0006 r
+  clock uncertainty                               -0.3500      3.6506
+  library setup time                              -0.0371      3.6134
+  data required time                                           3.6134
+  ----------------------------------------------------------------------------
+  data required time                                           3.6134
+  data arrival time                                           -2.1696
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  1.4438
+
+
+
+  Startpoint: tx_start (input port clocked by clk)
+  Endpoint: tx_inst/data_reg_reg_2_ (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: slow
+  Scenario: func_slow
+  Path Group: clk
+  Path Type: max
+
+  Point                                             Incr        Path  
+  ----------------------------------------------------------------------------
+  clock clk (rise edge)                            0.0000      0.0000
+  clock network delay (ideal)                      0.0055      0.0055
+  input external delay                             2.0000      2.0055
+
+  tx_start (in)                                    0.0000      2.0055 r
+  eco_cell_0/Z (BUF_X1)                            0.0160      2.0215 r
+  tx_inst/U25/ZN (AND2_X1)                         0.0679      2.0894 r
+  tx_inst/U8/ZN (INV_X1)                           0.0495      2.1389 f
+  tx_inst/U30/ZN (OAI22_X1)                        0.0361      2.1750 r
+  tx_inst/data_reg_reg_2_/D (DFFR_X1)              0.0000      2.1750 r
+  data arrival time                                            2.1750
+
+  clock clk (rise edge)                            4.0000      4.0000
+  clock network delay (propagated)                 0.0051      4.0051
+  tx_inst/data_reg_reg_2_/CK (DFFR_X1)             0.0000      4.0051 r
+  clock uncertainty                               -0.3500      3.6551
+  library setup time                              -0.0357      3.6194
+  data required time                                           3.6194
+  ----------------------------------------------------------------------------
+  data required time                                           3.6194
+  data arrival time                                           -2.1750
+  ----------------------------------------------------------------------------
+  slack (MET)                                                  1.4443
+
+
+1

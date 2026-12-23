@@ -1,0 +1,5 @@
+Block              Target  ActUtil SetupWNS   HoldWNS    CellArea   DRCs   LVS    PGfloat WireLen   CoreArea   ChipArea   Status  
+----------------------------------------------------------------------------------------------------------------------------------
+transceiver_u050   0.50    52.49%  1.426      0.0603     306.17     0      0/0    0      1435      583.3      1166.438   PASS    
+transceiver_u070   0.70    75.43%  1.4277     0.0575     306.17     0      0/0    0      1378      405.9      909.016    PASS    
+transceiver_u085   0.85    89.43%  1.4277     0.0599     306.17     0      0/0    0      1360      342.3      812.442    PASS    

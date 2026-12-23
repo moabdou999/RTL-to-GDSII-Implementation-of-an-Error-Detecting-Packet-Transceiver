@@ -1,0 +1,59 @@
+****************************************
+Report : power
+        -significant_digits 2
+Design : transceiver
+Version: O-2018.06-SP1
+Date   : Wed Dec 23 11:31:13 2026
+****************************************
+Information: Doing activity propagation for mode 'func' and corner 'slow' with effort level 'medium'. (POW-024)
+Information: Timer-derived activity data is cached on scenario func_slow (POW-052)
+Scenario func_slow, iteration 1: expecting at least 5
+Scenario func_slow, iteration 2: expecting at least 6
+Scenario func_slow, iteration 3: expecting at least 6
+Scenario func_slow, iteration 4: expecting at least 6
+Scenario func_slow, iteration 5: expecting at least 6
+Scenario func_slow, iteration 6: expecting at least 6
+Mode: func
+Corner: slow
+Scenario: func_slow
+Voltage: 0.95
+Temperature: -40.00
+
+Voltage Unit         : 1V
+Capacitance Unit     : 1fF
+Time Unit            : 1ns
+Temperature Unit     : 1C
+Dynamic Power Unit   : 1nW
+Leakage Power Unit   : 1nW
+
+Switched supply net power scaling:
+scaling for leakage power
+
+Supply nets:
+VDD (power) probability 1.00 (default)
+VSS (ground) probability 1.00 (default)
+Warning: Fall toggles on pin rx_inst/rx_error_reg/QN are impossible given input states; converted to rise toggles. (POW-069)
+
+  Cell Internal Power    = 3.97e+04 nW ( 78.2%)
+  Net Switching Power    = 1.11e+04 nW ( 21.8%)
+Total Dynamic Power      = 5.08e+04 nW (100.0%)
+
+Cell Leakage Power       = 1.45e+03 nW
+
+
+  Attributes
+  ----------
+      u  -  User defined power group
+
+Power Group         Internal Power        Switching Power          Leakage Power            Total Power    (   %  )    Attrs
+-----------------------------------------------------------------------------------------------------------------------------
+io_pad                    0.00e+00               0.00e+00               0.00e+00               0.00e+00    (  0.0%)      
+memory                    0.00e+00               0.00e+00               0.00e+00               0.00e+00    (  0.0%)      
+black_box                 0.00e+00               0.00e+00               0.00e+00               0.00e+00    (  0.0%)      
+clock_network             2.96e+04               0.00e+00               0.00e+00               2.96e+04    ( 56.8%)      
+register                  4.00e+03               1.08e+03               4.98e+02               5.58e+03    ( 10.7%)      
+sequential                0.00e+00               0.00e+00               0.00e+00               0.00e+00    (  0.0%)      
+combinational             6.05e+03               1.00e+04               9.53e+02               1.70e+04    ( 32.6%)      
+-----------------------------------------------------------------------------------------------------------------------------
+Total                     3.97e+04 nW            1.11e+04 nW            1.45e+03 nW            5.22e+04 nW
+1

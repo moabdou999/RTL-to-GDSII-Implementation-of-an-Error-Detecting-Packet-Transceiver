@@ -1,0 +1,159 @@
+****************************************
+Report : timing
+	-path_type full
+	-delay_type min
+	-slack_lesser_than 1000.00
+	-max_paths 5
+	-sort_by slack
+Design : transceiver
+Version: O-2018.06-SP1
+Date   : Wed Dec 23 11:32:00 2026
+****************************************
+
+
+  Startpoint: rst_n (input port clocked by clk)
+  Endpoint: tx_inst/data_reg_reg_0_
+               (removal check against rising-edge clock clk)
+  Path Group: **async_default**
+  Path Type: min
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (propagated)                        0.00       0.00
+  input external delay                                    0.90       0.90 r
+  rst_n (in)                                              0.00 &     0.90 r
+  eco_cell/Z (BUF_X1)                                     0.06 &     0.96 r
+  tx_inst/data_reg_reg_0_/RN (DFFR_X1)                    0.00 &     0.96 r
+  data arrival time                                                  0.96
+
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (propagated)                        0.00       0.00
+  clock reconvergence pessimism                           0.00       0.00
+  tx_inst/data_reg_reg_0_/CK (DFFR_X1)                               0.00 r
+  library removal time                                    0.13       0.13
+  data required time                                                 0.13
+  ------------------------------------------------------------------------------
+  data required time                                                 0.13
+  data arrival time                                                 -0.96
+  ------------------------------------------------------------------------------
+  slack (MET)                                                        0.83
+
+
+  Startpoint: rst_n (input port clocked by clk)
+  Endpoint: tx_inst/current_state_reg_1_
+               (removal check against rising-edge clock clk)
+  Path Group: **async_default**
+  Path Type: min
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (propagated)                        0.00       0.00
+  input external delay                                    0.90       0.90 r
+  rst_n (in)                                              0.00 &     0.90 r
+  eco_cell/Z (BUF_X1)                                     0.06 &     0.96 r
+  tx_inst/current_state_reg_1_/RN (DFFR_X1)               0.00 &     0.96 r
+  data arrival time                                                  0.96
+
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (propagated)                        0.00       0.00
+  clock reconvergence pessimism                           0.00       0.00
+  tx_inst/current_state_reg_1_/CK (DFFR_X1)                          0.00 r
+  library removal time                                    0.13       0.13
+  data required time                                                 0.13
+  ------------------------------------------------------------------------------
+  data required time                                                 0.13
+  data arrival time                                                 -0.96
+  ------------------------------------------------------------------------------
+  slack (MET)                                                        0.83
+
+
+  Startpoint: rst_n (input port clocked by clk)
+  Endpoint: tx_inst/data_reg_reg_10_
+               (removal check against rising-edge clock clk)
+  Path Group: **async_default**
+  Path Type: min
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (propagated)                        0.00       0.00
+  input external delay                                    0.90       0.90 r
+  rst_n (in)                                              0.00 &     0.90 r
+  eco_cell/Z (BUF_X1)                                     0.06 &     0.96 r
+  tx_inst/data_reg_reg_10_/RN (DFFR_X1)                   0.00 &     0.96 r
+  data arrival time                                                  0.96
+
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (propagated)                        0.00       0.00
+  clock reconvergence pessimism                           0.00       0.00
+  tx_inst/data_reg_reg_10_/CK (DFFR_X1)                              0.00 r
+  library removal time                                    0.13       0.13
+  data required time                                                 0.13
+  ------------------------------------------------------------------------------
+  data required time                                                 0.13
+  data arrival time                                                 -0.96
+  ------------------------------------------------------------------------------
+  slack (MET)                                                        0.83
+
+
+  Startpoint: rst_n (input port clocked by clk)
+  Endpoint: tx_inst/data_reg_reg_1_
+               (removal check against rising-edge clock clk)
+  Path Group: **async_default**
+  Path Type: min
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (propagated)                        0.00       0.00
+  input external delay                                    0.90       0.90 r
+  rst_n (in)                                              0.00 &     0.90 r
+  eco_cell/Z (BUF_X1)                                     0.06 &     0.96 r
+  tx_inst/data_reg_reg_1_/RN (DFFR_X1)                    0.00 &     0.96 r
+  data arrival time                                                  0.96
+
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (propagated)                        0.00       0.00
+  clock reconvergence pessimism                           0.00       0.00
+  tx_inst/data_reg_reg_1_/CK (DFFR_X1)                               0.00 r
+  library removal time                                    0.13       0.13
+  data required time                                                 0.13
+  ------------------------------------------------------------------------------
+  data required time                                                 0.13
+  data arrival time                                                 -0.96
+  ------------------------------------------------------------------------------
+  slack (MET)                                                        0.83
+
+
+  Startpoint: rst_n (input port clocked by clk)
+  Endpoint: tx_inst/data_reg_reg_2_
+               (removal check against rising-edge clock clk)
+  Path Group: **async_default**
+  Path Type: min
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (propagated)                        0.00       0.00
+  input external delay                                    0.90       0.90 r
+  rst_n (in)                                              0.00 &     0.90 r
+  eco_cell/Z (BUF_X1)                                     0.06 &     0.96 r
+  tx_inst/data_reg_reg_2_/RN (DFFR_X1)                    0.00 &     0.96 r
+  data arrival time                                                  0.96
+
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (propagated)                        0.00       0.00
+  clock reconvergence pessimism                           0.00       0.00
+  tx_inst/data_reg_reg_2_/CK (DFFR_X1)                               0.00 r
+  library removal time                                    0.13       0.13
+  data required time                                                 0.13
+  ------------------------------------------------------------------------------
+  data required time                                                 0.13
+  data arrival time                                                 -0.96
+  ------------------------------------------------------------------------------
+  slack (MET)                                                        0.83
+
+
+1

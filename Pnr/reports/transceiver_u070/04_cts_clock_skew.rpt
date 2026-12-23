@@ -1,0 +1,26 @@
+Information: The stitching and editing of coupling caps is turned OFF for design 'transceiver_sweep.nlib:transceiver_u070.design'. (TIM-125)
+Information: Design Average RC for design transceiver_u070  (NEX-011)
+Information: r = 2.974720 ohm/um, via_r = 4.620581 ohm/cut, c = 0.055755 ff/um, cc = 0.000000 ff/um (X dir) (NEX-017)
+Information: r = 2.685714 ohm/um, via_r = 4.861548 ohm/cut, c = 0.059419 ff/um, cc = 0.000000 ff/um (Y dir) (NEX-017)
+Information: Update timing completed net estimation for all the timing graph nets (TIM-111)
+Information: Net estimation statistics: timing graph nets = 197, routed nets = 1, across physical hierarchy nets = 0, parasitics cached nets = 2, delay annotated nets = 0, parasitics annotated nets = 0, multi-voltage nets = 0. (TIM-112)
+****************************************
+Report : clock timing
+        -type skew
+        -nworst 1
+        -setup
+Design : transceiver
+Version: O-2018.06-SP1
+Date   : Wed Dec 23 11:22:55 2026
+****************************************
+
+  Mode: func
+  Clock: clk
+
+  Clock Pin                                          Latency      Skew             Corner
+------------------------------------------------------------------------------------------
+  rx_inst/state_reg/CK                                  0.00              rp-+       fast
+  rx_inst/rx_data_reg_10_/CK                            0.00      0.00    rp-+       fast
+
+------------------------------------------------------------------------------------------
+1

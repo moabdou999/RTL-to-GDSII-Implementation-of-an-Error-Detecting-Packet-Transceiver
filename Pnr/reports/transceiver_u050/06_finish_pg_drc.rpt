@@ -1,0 +1,7 @@
+Begin building search trees for block transceiver_sweep.nlib:transceiver_u050.design
+Done building search trees for block transceiver_sweep.nlib:transceiver_u050.design (time 0s)
+Command check_pg_drc started  at Wed Dec 23 11:31:12 2026
+Command check_pg_drc finished at Wed Dec 23 11:31:12 2026
+CPU usage for check_pg_drc: 0.03 seconds ( 0.00 hours)
+Elapsed time for check_pg_drc: 0.03 seconds ( 0.00 hours)
+No errors found.

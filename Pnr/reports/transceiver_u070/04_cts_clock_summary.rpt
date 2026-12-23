@@ -1,0 +1,40 @@
+****************************************
+Report : clock timing
+        -type summary
+Design : transceiver
+Version: O-2018.06-SP1
+Date   : Wed Dec 23 11:22:55 2026
+****************************************
+
+  Mode: func
+  Clock: clk
+                                                                                 Corner
+------------------------------------------------------------------------------------------
+  Maximum setup launch latency:
+      rx_inst/rx_data_reg_5_/CK                                0.01       rp-+       slow
+
+  Minimum setup capture latency:
+      tx_inst/data_reg_reg_0_/CK                               0.00       rp-+       fast
+
+  Minimum hold launch latency:
+      tx_inst/data_reg_reg_0_/CK                               0.00       rp-+       fast
+
+  Maximum hold capture latency:
+      rx_inst/rx_data_reg_5_/CK                                0.01       rp-+       slow
+
+  Maximum active transition:
+      tx_inst/data_reg_reg_10_/CK                              0.01       rp-+       slow
+
+  Minimum active transition:
+      tx_inst/data_reg_reg_2_/CK                               0.00       rp-+       fast
+
+  Maximum setup skew:
+      rx_inst/state_reg/CK                                                rp-+       fast
+      rx_inst/rx_data_reg_10_/CK                               0.00       rp-+       fast
+
+  Maximum hold skew:
+      tx_inst/data_reg_reg_0_/CK                                          rp-+       fast
+      rx_inst/rx_data_reg_5_/CK                                0.00       rp-+       fast
+
+
+1

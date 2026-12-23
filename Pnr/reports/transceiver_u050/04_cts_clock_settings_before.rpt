@@ -1,0 +1,116 @@
+****************************************
+ Report : clock settings
+ Design : transceiver_u050
+ Date   : Wed Dec 23 11:30:48 2026
+****************************************
+
+
+======================================
+Configurations 
+======================================
+
+##Global
+  Corner = fast
+    Max transition: 0.500
+    Max capacitance: 600.000
+    Target skew: 0 (default)
+    Target latency: Not specified
+  Corner = slow
+    Max transition: 0.500
+    Max capacitance: 600.000
+    Target skew: 0 (default)
+    Target latency: Not specified
+
+##clk
+  Corner = fast
+    Max transition: 0.500
+    Max capacitance: 600.000
+    Target skew: 0 (default)
+    Target latency: Not specified
+  Corner = slow
+    Max transition: 0.500
+    Max capacitance: 600.000
+    Target skew: 0 (default)
+    Target latency: Not specified
+
+
+======================================
+Routing Rules 
+======================================
+
+##Global
+Routing rule for sink nets: Not specified
+Routing rule for internal nets: Not specified
+Routing rule for root nets: Not specified
+Routing rule for all nets: Not specified
+Net-based routing rules (by set_clock_routing_rule): Not specified
+Net-based routing rules (by set_routing_rule): Not specified
+
+##clk
+Routing rule for sink nets: Not specified
+Routing rule for internal nets: Not specified
+Routing rule for root nets: Not specified
+Routing rule for all nets: Not specified
+Net-based routing rules (by set_clock_routing_rule): Not specified
+Net-based routing rules (by set_routing_rule): Not specified
+
+
+======================================
+Buffers and Inverters 
+======================================
+
+##Buffers
+Name                                   Area      Max Transition       Max Load
+------------------------------------------------------------------------------
+NangateOpenCellLibrary_ss0p95vn40c/BUF_X1
+                                      0.798               0.179         60.654
+NangateOpenCellLibrary_ss0p95vn40c/BUF_X2
+                                      1.064               0.179        121.155
+NangateOpenCellLibrary_ss0p95vn40c/BUF_X4
+                                      1.862               0.179        242.310
+NangateOpenCellLibrary_ss0p95vn40c/BUF_X8
+                                      3.458               0.179        484.009
+NangateOpenCellLibrary_ss0p95vn40c/BUF_X16
+                                      6.650               0.179        965.576
+NangateOpenCellLibrary_ss0p95vn40c/BUF_X32
+                                     13.034               0.179       1904.300
+NangateOpenCellLibrary_ss0p95vn40c/CLKBUF_X1
+                                      0.798               0.179         60.730
+NangateOpenCellLibrary_ss0p95vn40c/CLKBUF_X2
+                                      1.064               0.179        121.460
+NangateOpenCellLibrary_ss0p95vn40c/CLKBUF_X3
+                                      1.330               0.179        181.885
+
+##Inverters
+Name                                   Area      Max Transition       Max Load
+------------------------------------------------------------------------------
+NangateOpenCellLibrary_ss0p95vn40c/INV_X1
+                                      0.532               0.179         60.730
+NangateOpenCellLibrary_ss0p95vn40c/INV_X2
+                                      0.798               0.179        121.460
+NangateOpenCellLibrary_ss0p95vn40c/INV_X4
+                                      1.330               0.179        242.920
+NangateOpenCellLibrary_ss0p95vn40c/INV_X8
+                                      2.394               0.179        485.229
+NangateOpenCellLibrary_ss0p95vn40c/INV_X16
+                                      4.522               0.179        969.238
+NangateOpenCellLibrary_ss0p95vn40c/INV_X32
+                                      8.778               0.179       1923.830
+
+
+======================================
+Spacing Rules 
+======================================
+
+##By design
+No by design spacing rule is specified
+
+##By clock
+No by clock spacing rule is specified
+
+##By libcell
+No by libcell spacing rule is specified
+
+##By clock and libcell
+No by clock and libcell spacing rule is specified
+1

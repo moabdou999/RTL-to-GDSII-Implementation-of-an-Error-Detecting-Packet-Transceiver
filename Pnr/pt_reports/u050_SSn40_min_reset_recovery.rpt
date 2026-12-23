@@ -1,0 +1,164 @@
+****************************************
+Report : timing
+	-path_type full
+	-delay_type max
+	-slack_lesser_than 1000.00
+	-max_paths 5
+	-sort_by slack
+Design : transceiver
+Version: O-2018.06-SP1
+Date   : Wed Dec 23 11:32:04 2026
+****************************************
+
+
+  Startpoint: rst_n (input port clocked by clk)
+  Endpoint: rx_inst/rx_data_reg_6_
+               (recovery check against rising-edge clock clk)
+  Path Group: **async_default**
+  Path Type: max
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (propagated)                        0.00       0.00
+  input external delay                                    2.00       2.00 r
+  rst_n (in)                                              0.00 &     2.00 r
+  eco_cell/Z (BUF_X1)                                     0.11 &     2.11 r
+  rx_inst/rx_data_reg_6_/RN (DFFR_X1)                     0.00 &     2.12 r
+  data arrival time                                                  2.12
+
+  clock clk (rise edge)                                   4.00       4.00
+  clock network delay (propagated)                        0.00       4.00
+  clock reconvergence pessimism                           0.00       4.00
+  clock uncertainty                                      -0.35       3.65
+  rx_inst/rx_data_reg_6_/CK (DFFR_X1)                                3.65 r
+  library recovery time                                   0.02       3.67
+  data required time                                                 3.67
+  ------------------------------------------------------------------------------
+  data required time                                                 3.67
+  data arrival time                                                 -2.12
+  ------------------------------------------------------------------------------
+  slack (MET)                                                        1.55
+
+
+  Startpoint: rst_n (input port clocked by clk)
+  Endpoint: rx_inst/rx_data_reg_7_
+               (recovery check against rising-edge clock clk)
+  Path Group: **async_default**
+  Path Type: max
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (propagated)                        0.00       0.00
+  input external delay                                    2.00       2.00 r
+  rst_n (in)                                              0.00 &     2.00 r
+  eco_cell/Z (BUF_X1)                                     0.11 &     2.11 r
+  rx_inst/rx_data_reg_7_/RN (DFFR_X1)                     0.00 &     2.12 r
+  data arrival time                                                  2.12
+
+  clock clk (rise edge)                                   4.00       4.00
+  clock network delay (propagated)                        0.00       4.00
+  clock reconvergence pessimism                           0.00       4.00
+  clock uncertainty                                      -0.35       3.65
+  rx_inst/rx_data_reg_7_/CK (DFFR_X1)                                3.65 r
+  library recovery time                                   0.02       3.67
+  data required time                                                 3.67
+  ------------------------------------------------------------------------------
+  data required time                                                 3.67
+  data arrival time                                                 -2.12
+  ------------------------------------------------------------------------------
+  slack (MET)                                                        1.55
+
+
+  Startpoint: rst_n (input port clocked by clk)
+  Endpoint: rx_inst/rx_data_reg_8_
+               (recovery check against rising-edge clock clk)
+  Path Group: **async_default**
+  Path Type: max
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (propagated)                        0.00       0.00
+  input external delay                                    2.00       2.00 r
+  rst_n (in)                                              0.00 &     2.00 r
+  eco_cell/Z (BUF_X1)                                     0.11 &     2.11 r
+  rx_inst/rx_data_reg_8_/RN (DFFR_X1)                     0.00 &     2.12 r
+  data arrival time                                                  2.12
+
+  clock clk (rise edge)                                   4.00       4.00
+  clock network delay (propagated)                        0.00       4.00
+  clock reconvergence pessimism                           0.00       4.00
+  clock uncertainty                                      -0.35       3.65
+  rx_inst/rx_data_reg_8_/CK (DFFR_X1)                                3.65 r
+  library recovery time                                   0.02       3.67
+  data required time                                                 3.67
+  ------------------------------------------------------------------------------
+  data required time                                                 3.67
+  data arrival time                                                 -2.12
+  ------------------------------------------------------------------------------
+  slack (MET)                                                        1.55
+
+
+  Startpoint: rst_n (input port clocked by clk)
+  Endpoint: rx_inst/rx_data_reg_2_
+               (recovery check against rising-edge clock clk)
+  Path Group: **async_default**
+  Path Type: max
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (propagated)                        0.00       0.00
+  input external delay                                    2.00       2.00 r
+  rst_n (in)                                              0.00 &     2.00 r
+  eco_cell/Z (BUF_X1)                                     0.11 &     2.11 r
+  rx_inst/rx_data_reg_2_/RN (DFFR_X1)                     0.00 &     2.12 r
+  data arrival time                                                  2.12
+
+  clock clk (rise edge)                                   4.00       4.00
+  clock network delay (propagated)                        0.00       4.00
+  clock reconvergence pessimism                           0.00       4.00
+  clock uncertainty                                      -0.35       3.65
+  rx_inst/rx_data_reg_2_/CK (DFFR_X1)                                3.65 r
+  library recovery time                                   0.02       3.67
+  data required time                                                 3.67
+  ------------------------------------------------------------------------------
+  data required time                                                 3.67
+  data arrival time                                                 -2.12
+  ------------------------------------------------------------------------------
+  slack (MET)                                                        1.55
+
+
+  Startpoint: rst_n (input port clocked by clk)
+  Endpoint: rx_inst/rx_data_reg_3_
+               (recovery check against rising-edge clock clk)
+  Path Group: **async_default**
+  Path Type: max
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (propagated)                        0.00       0.00
+  input external delay                                    2.00       2.00 r
+  rst_n (in)                                              0.00 &     2.00 r
+  eco_cell/Z (BUF_X1)                                     0.11 &     2.11 r
+  rx_inst/rx_data_reg_3_/RN (DFFR_X1)                     0.00 &     2.12 r
+  data arrival time                                                  2.12
+
+  clock clk (rise edge)                                   4.00       4.00
+  clock network delay (propagated)                        0.00       4.00
+  clock reconvergence pessimism                           0.00       4.00
+  clock uncertainty                                      -0.35       3.65
+  rx_inst/rx_data_reg_3_/CK (DFFR_X1)                                3.65 r
+  library recovery time                                   0.02       3.67
+  data required time                                                 3.67
+  ------------------------------------------------------------------------------
+  data required time                                                 3.67
+  data arrival time                                                 -2.12
+  ------------------------------------------------------------------------------
+  slack (MET)                                                        1.55
+
+
+1

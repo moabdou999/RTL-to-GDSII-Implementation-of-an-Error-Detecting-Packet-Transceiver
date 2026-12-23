@@ -1,0 +1,50 @@
+Information: The stitching and editing of coupling caps is turned OFF for design 'transceiver_sweep.nlib:transceiver_u050.design'. (TIM-125)
+Warning: No physical information exists for design 'transceiver'. Zero interconnect delay is used in timing analysis. (TIM-101)
+Warning: The extractor can not be initialized for design 'transceiver'. Zero interconnect delay is used in timing analysis. (TIM-102)
+Information: Update timing completed net estimation for all the timing graph nets (TIM-111)
+Information: Net estimation statistics: timing graph nets = 197, routed nets = 0, across physical hierarchy nets = 0, parasitics cached nets = 0, delay annotated nets = 0, parasitics annotated nets = 0, multi-voltage nets = 0. (TIM-112)
+****************************************
+Report : timing
+        -path_type full
+        -delay_type max
+        -max_paths 1
+        -report_by design
+Design : transceiver
+Version: O-2018.06-SP1
+Date   : Wed Dec 23 11:30:38 2026
+****************************************
+
+  Startpoint: tx_inst/current_state_reg_0_ (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: tx_busy (output port clocked by clk)
+  Mode: func
+  Corner: slow
+  Scenario: func_slow
+  Path Group: clk
+  Path Type: max
+
+  Point                                            Incr      Path  
+  ------------------------------------------------------------------------
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (propagated)                 0.00      0.00
+
+  tx_inst/current_state_reg_0_/CK (DFFR_X1)        0.00      0.00 r
+  tx_inst/current_state_reg_0_/Q (DFFR_X1)         0.09      0.09 r
+  tx_inst/U17/ZN (OR2_X1)                          0.07      0.16 r
+  tx_inst/U10/ZN (NAND2_X1)                        0.02      0.18 f
+  eco_cell_13_0/Z (BUF_X1)                         0.02      0.21 f
+  tx_busy (out)                                    0.00      0.21 f
+  data arrival time                                          0.21
+
+  clock clk (rise edge)                            4.00      4.00
+  clock network delay (ideal)                      0.00      4.00
+  clock uncertainty                               -0.35      3.65
+  output external delay                           -2.00      1.65
+  data required time                                         1.65
+  ------------------------------------------------------------------------
+  data required time                                         1.65
+  data arrival time                                         -0.21
+  ------------------------------------------------------------------------
+  slack (MET)                                                1.44
+
+
+1

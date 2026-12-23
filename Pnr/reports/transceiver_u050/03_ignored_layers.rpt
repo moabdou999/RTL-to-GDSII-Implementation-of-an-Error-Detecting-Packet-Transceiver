@@ -1,0 +1,12 @@
+****************************************
+Report : Ignored Layers
+Design : transceiver
+Version: O-2018.06-SP1
+Date   : Wed Dec 23 11:30:38 2026
+****************************************
+Layer Attribute                 Value
+--------------------------------------------------------------------------------
+Min Routing Layer               metal1
+Max Routing Layer               metal5
+RC Estimation Ignored Layers    metal6 metal7 metal8 metal9 metal10 
+1
